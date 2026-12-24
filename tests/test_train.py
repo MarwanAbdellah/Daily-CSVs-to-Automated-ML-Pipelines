@@ -68,7 +68,15 @@ def test_run_training_saves_model_and_metrics(cfg, gold_days):
     report = run_training(cfg)
     assert cfg.model_path.exists() and cfg.metrics_path.exists()
     saved = json.loads(cfg.metrics_path.read_text())
-    assert set(saved["metrics"]) >= {"accuracy", "precision", "recall", "f1"}
+    assert set(saved["metrics"]) >= {
+        "accuracy",
+        "precision",
+        "recall",
+        "f1",
+        "roc_auc",
+        "pr_auc",
+        "baseline_accuracy",
+    }
     assert saved["split"]["test_rows"] == report["split"]["test_rows"] > 0
 
 

@@ -20,7 +20,7 @@ Reusable, Airflow-free Python package. The DAGs in [`dags/`](../dags/README.md) 
 | `LayerResult` | Rows in/out plus dropped/fixed counts of a layer step (sent to XCom) |
 | `ValidationReport` | Named Gold checks, their failures, `raise_if_failed()` |
 | `SplitInfo` | Time-based split: train/test dates, row counts, late rates |
-| `TrainingMetrics` | Accuracy, precision, recall, F1, confusion matrix |
+| `TrainingMetrics` | Accuracy, precision, recall, F1, ROC-AUC, PR-AUC, baseline accuracy, confusion matrix |
 | `ModelReport` | Everything written to `metrics/metrics.json` |
 
 Every function takes an optional `cfg: Settings`, so it can be pointed at another data directory, such as a temp dir in tests.

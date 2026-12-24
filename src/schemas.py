@@ -176,6 +176,9 @@ class TrainingMetrics:
     precision: float
     recall: float
     f1: float
+    roc_auc: float | None  # 0.5 = random ranking
+    pr_auc: float | None  # average precision; random = the test late rate
+    baseline_accuracy: float  # always predicting the majority class
     confusion_matrix: list[list[int]]
 
 
