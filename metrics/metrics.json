@@ -1,7 +1,7 @@
 {
-  "model_version": "v20261104T150003Z",
+  "model_version": "v20261224T185714Z",
   "model_type": "LogisticRegression(class_weight='balanced') in a sklearn Pipeline",
-  "trained_at": "2026-11-04T15:00:03+00:00",
+  "trained_at": "2026-12-24T18:57:14+00:00",
   "gold_rows": 2305,
   "gold_partitions": 11,
   "features": {
@@ -56,6 +56,9 @@
     "precision": 0.2989,
     "recall": 0.5909,
     "f1": 0.3969,
+    "roc_auc": 0.7102,
+    "pr_auc": 0.4148,
+    "baseline_accuracy": 0.8049,
     "confusion_matrix": [
       [
         241,

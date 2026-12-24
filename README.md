@@ -164,14 +164,16 @@ A rule that gives the same answer whatever data comes later belongs in **Silver*
 
 ## 📊 Evaluation Results
 
-The current model is `v20261104T150003Z`, retrained automatically when the 2026-11-04 Gold partition landed. Of the 11 Gold dates, it was trained on 9 (1,854 rows) and tested on the 2 latest, 2026-11-03 and 2026-11-04 (451 rows):
+The current model is `v20261224T185714Z`. Of the 11 Gold dates, it was trained on 9 (1,854 rows) and tested on the 2 latest, 2026-11-03 and 2026-11-04 (451 rows, 19.5 % late):
 
-| Metric | Value |
-|--------|-------|
-| **Accuracy** | **0.6497** |
-| Precision (late) | 0.2989 |
-| **Recall (late)** | **0.5909** |
-| F1 (late) | 0.3969 |
+| Metric | Model | Reference |
+|--------|-------|-----------|
+| **Recall (late)** | **0.5909** | 0 if every order is called on time |
+| Precision (late) | 0.2989 | 0.1951 when picking orders at random |
+| F1 (late) | 0.3969 | |
+| **PR-AUC** | **0.4148** | 0.1951 for a random ranking |
+| ROC-AUC | 0.7102 | 0.5 for a random ranking |
+| Accuracy | 0.6497 | 0.8049 if every order is called on time |
 
 Confusion matrix (`[[TN, FP], [FN, TP]]`):
 
@@ -179,6 +181,8 @@ Confusion matrix (`[[TN, FP], [FN, TP]]`):
 [[241 122]
  [ 36  52]]
 ```
+
+Accuracy is the wrong headline here. Calling every order on time scores 80.5 % but finds no late orders. PR-AUC and ROC-AUC show that the model does rank late orders well above chance.
 
 The balanced class weights trade precision for recall: the model catches **about 59 % of late deliveries** at the cost of false alarms. That is the right trade-off when a missed late order costs more than a proactive customer notice. The full report, with split dates, late rates and feature lists, is in [metrics/metrics.json](metrics/metrics.json).
 

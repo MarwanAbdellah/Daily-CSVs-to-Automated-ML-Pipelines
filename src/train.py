@@ -20,10 +20,12 @@ from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
+    average_precision_score,
     confusion_matrix,
     f1_score,
     precision_score,
     recall_score,
+    roc_auc_score,
 )
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -162,12 +164,23 @@ def train_model(cfg: Settings = settings) -> dict[str, Any]:
     return asdict(split)
 
 
-def compute_metrics(y_true: pd.Series, y_pred) -> TrainingMetrics:
+def compute_metrics(y_true: pd.Series, y_pred, y_score) -> TrainingMetrics:
+    late_rate = float(y_true.mean())
+    both_classes = y_true.nunique() == 2
     return TrainingMetrics(
         accuracy=round(float(accuracy_score(y_true, y_pred)), 4),
         precision=round(float(precision_score(y_true, y_pred, zero_division=0)), 4),
         recall=round(float(recall_score(y_true, y_pred, zero_division=0)), 4),
         f1=round(float(f1_score(y_true, y_pred, zero_division=0)), 4),
+        roc_auc=(
+            round(float(roc_auc_score(y_true, y_score)), 4) if both_classes else None
+        ),
+        pr_auc=(
+            round(float(average_precision_score(y_true, y_score)), 4)
+            if both_classes
+            else None
+        ),
+        baseline_accuracy=round(max(late_rate, 1 - late_rate), 4),
         confusion_matrix=confusion_matrix(y_true, y_pred, labels=[0, 1]).tolist(),
     )
 
@@ -175,7 +188,10 @@ def compute_metrics(y_true: pd.Series, y_pred) -> TrainingMetrics:
 def evaluate_model(cfg: Settings = settings) -> dict[str, Any]:
     _, test, _ = time_split(_combined(cfg), cfg.test_fraction)
     pipeline = joblib.load(cfg.ml_dir / CANDIDATE_MODEL_FILE)
-    metrics = compute_metrics(test[TARGET], pipeline.predict(_features(test)))
+    X_test = _features(test)
+    metrics = compute_metrics(
+        test[TARGET], pipeline.predict(X_test), pipeline.predict_proba(X_test)[:, 1]
+    )
     logger.info("Test metrics on %d rows: %s", len(test), metrics)
     _write_json(asdict(metrics), cfg.ml_dir / CANDIDATE_METRICS_FILE)
     return asdict(metrics)
